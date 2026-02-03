@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Frigo - Menu de la Semaine</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cream: #FDF8F3;
+            --warm-white: #FFFBF7;
+            --sage: #8B9F82;
+            --sage-light: #C5D4BE;
+            --sage-dark: #5C7054;
+            --terracotta: #D4846A;
+            --terracotta-light: #E9B9A6;
+            --brown: #5C4033;
+            --brown-light: #8B7355;
+            --text: #3D3D3D;
+            --text-light: #6B6B6B;
+            --shadow: rgba(92, 64, 51, 0.08);
+            --shadow-md: rgba(92, 64, 51, 0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--cream);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Grain texture overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            opacity: 0.03;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            padding: 3rem 0 2rem;
+            position: relative;
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .logo-icon {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, var(--sage) 0%, var(--sage-dark) 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px var(--shadow-md);
+            transform: rotate(-3deg);
+        }
+
+        .logo-icon svg {
+            width: 32px;
+            height: 32px;
+            fill: white;
+        }
+
+        h1 {
+            font-family: 'Fraunces', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--brown);
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            color: var(--text-light);
+            font-size: 1.1rem;
+            margin-top: 0.5rem;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--warm-white);
+            border-radius: 24px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 16px var(--shadow);
+            border: 1px solid rgba(139, 159, 130, 0.15);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px dashed var(--sage-light);
+        }
+
+        .card-title {
+            font-family: 'Fraunces', serif;
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--brown);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .card-title-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--sage-light);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-title-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--sage-dark);
+        }
+
+        /* Fridge Section */
+        .add-product {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .add-product input {
+            flex: 1;
+            padding: 0.875rem 1rem;
+            border: 2px solid var(--sage-light);
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            background: white;
+            transition: all 0.2s ease;
+        }
+
+        .add-product input:focus {
+            outline: none;
+            border-color: var(--sage);
+            box-shadow: 0 0 0 4px rgba(139, 159, 130, 0.15);
+        }
+
+        .add-product input::placeholder {
+            color: var(--text-light);
+        }
+
+        .btn {
+            padding: 0.875rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--sage) 0%, var(--sage-dark) 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(139, 159, 130, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139, 159, 130, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--terracotta);
+            color: white;
+            box-shadow: 0 4px 12px rgba(212, 132, 106, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: #c47560;
+            transform: translateY(-2px);
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        .product-categories {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .category-btn {
+            padding: 0.5rem 1rem;
+            border: 2px solid var(--sage-light);
+            background: white;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .category-btn:hover, .category-btn.active {
+            background: var(--sage-light);
+            border-color: var(--sage);
+        }
+
+        .products-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            min-height: 100px;
+            padding: 1rem;
+            background: rgba(139, 159, 130, 0.05);
+            border-radius: 16px;
+            border: 2px dashed var(--sage-light);
+        }
+
+        .products-list:empty::before {
+            content: 'Votre frigo est vide... Ajoutez des produits !';
+            color: var(--text-light);
+            font-style: italic;
+            width: 100%;
+            text-align: center;
+            padding: 2rem 0;
+        }
+
+        .product-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0.75rem 0.5rem 1rem;
+            background: white;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            box-shadow: 0 2px 8px var(--shadow);
+            animation: tagAppear 0.3s ease;
+            border: 1px solid var(--sage-light);
+        }
+
+        @keyframes tagAppear {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .product-tag .emoji {
+            font-size: 1.1rem;
+        }
+
+        .product-tag .remove {
+            width: 20px;
+            height: 20px;
+            border: none;
+            background: var(--terracotta-light);
+            color: var(--terracotta);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            line-height: 1;
+            transition: all 0.2s ease;
+        }
+
+        .product-tag .remove:hover {
+            background: var(--terracotta);
+            color: white;
+        }
+
+        /* Menu Section */
+        .menu-actions {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .week-menu {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .day-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.25rem;
+            border: 1px solid var(--sage-light);
+            transition: all 0.3s ease;
+            animation: slideIn 0.4s ease;
+        }
+
+        .day-card:hover {
+            box-shadow: 0 4px 16px var(--shadow);
+            transform: translateX(4px);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .day-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .day-name {
+            font-family: 'Fraunces', serif;
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--brown);
+        }
+
+        .day-badge {
+            padding: 0.25rem 0.75rem;
+            background: var(--sage-light);
+            color: var(--sage-dark);
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .meals {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        @media (max-width: 600px) {
+            .meals {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .meal {
+            padding: 1rem;
+            background: var(--cream);
+            border-radius: 12px;
+        }
+
+        .meal-type {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--terracotta);
+            margin-bottom: 0.5rem;
+        }
+
+        .meal-name {
+            font-weight: 500;
+            color: var(--text);
+            margin-bottom: 0.25rem;
+        }
+
+        .meal-ingredients {
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        .empty-menu {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-light);
+        }
+
+        .empty-menu svg {
+            width: 80px;
+            height: 80px;
+            fill: var(--sage-light);
+            margin-bottom: 1rem;
+        }
+
+        .empty-menu p {
+            font-size: 1.1rem;
+        }
+
+        /* Loading animation */
+        .loading {
+            display: flex;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .loading-dots {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .loading-dots span {
+            width: 12px;
+            height: 12px;
+            background: var(--sage);
+            border-radius: 50%;
+            animation: bounce 0.6s infinite alternate;
+        }
+
+        .loading-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .loading-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes bounce {
+            to {
+                transform: translateY(-8px);
+                opacity: 0.5;
+            }
+        }
+
+        /* Quick add suggestions */
+        .quick-add {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--sage-light);
+        }
+
+        .quick-add-title {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-bottom: 0.75rem;
+        }
+
+        .quick-add-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .quick-item {
+            padding: 0.4rem 0.8rem;
+            background: white;
+            border: 1px solid var(--sage-light);
+            border-radius: 16px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quick-item:hover {
+            background: var(--sage-light);
+            border-color: var(--sage);
+        }
+
+        /* Shopping List */
+        .shopping-section {
+            margin-top: 2rem;
+        }
+
+        .shopping-card {
+            background: linear-gradient(135deg, var(--terracotta-light) 0%, #f5d6c6 100%);
+            border: 2px solid var(--terracotta);
+        }
+
+        .shopping-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .shopping-title {
+            font-family: 'Fraunces', serif;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--brown);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .shopping-title-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--terracotta);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .shopping-title-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: white;
+        }
+
+        .shopping-count {
+            padding: 0.25rem 0.75rem;
+            background: var(--terracotta);
+            color: white;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .shopping-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 16px;
+            min-height: 60px;
+        }
+
+        .shopping-list:empty::before {
+            content: 'Générez un menu pour voir les ingrédients manquants';
+            color: var(--text-light);
+            font-style: italic;
+            width: 100%;
+            text-align: center;
+            padding: 1rem 0;
+        }
+
+        .shopping-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: white;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            box-shadow: 0 2px 8px var(--shadow);
+            border: 1px solid var(--terracotta-light);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .shopping-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px var(--shadow-md);
+        }
+
+        .shopping-item.checked {
+            background: var(--sage-light);
+            border-color: var(--sage);
+            text-decoration: line-through;
+            opacity: 0.7;
+        }
+
+        .shopping-item .check {
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--terracotta);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .shopping-item.checked .check {
+            background: var(--sage);
+            border-color: var(--sage);
+        }
+
+        .shopping-item.checked .check::after {
+            content: '✓';
+            color: white;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .shopping-actions {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-outline {
+            background: white;
+            border: 2px solid var(--terracotta);
+            color: var(--terracotta);
+        }
+
+        .btn-outline:hover {
+            background: var(--terracotta);
+            color: white;
+        }
+
+        .shopping-categories {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .shopping-category {
+            flex: 1;
+            min-width: 200px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 12px;
+            padding: 1rem;
+        }
+
+        .shopping-category-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--brown);
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px dashed var(--terracotta-light);
+        }
+
+        .shopping-category-items {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .shopping-category-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 0.6rem;
+            background: white;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .shopping-category-item:hover {
+            background: var(--sage-light);
+        }
+
+        .shopping-category-item.checked {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        .mini-check {
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--sage);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .shopping-category-item.checked .mini-check {
+            background: var(--sage);
+        }
+
+        .shopping-category-item.checked .mini-check::after {
+            content: '✓';
+            color: white;
+            font-size: 0.6rem;
+            font-weight: bold;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        footer a {
+            color: var(--sage-dark);
+            text-decoration: none;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--cream);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--sage-light);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--sage);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 18H6V4h12v16zM8 6h8v2H8V6zm0 4h8v2H8v-2z"/></svg>
+                </div>
+                <h1>Mon Frigo</h1>
+            </div>
+            <p class="subtitle">Planifiez vos repas selon ce que vous avez</p>
+        </header>
+
+        <main class="main-grid">
+            <!-- Fridge Section -->
+            <section class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <span class="card-title-icon">
+                            <svg viewBox="0 0 24 24"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h12v5H6V4zm0 16V11h12v9H6z"/></svg>
+                        </span>
+                        Dans mon frigo
+                    </h2>
+                    <span id="productCount" class="day-badge">0 produits</span>
+                </div>
+
+                <div class="add-product">
+                    <input type="text" id="productInput" placeholder="Ajouter un produit..." onkeypress="handleKeyPress(event)">
+                    <button class="btn btn-primary" onclick="addProduct()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                        Ajouter
+                    </button>
+                </div>
+
+                <div class="product-categories">
+                    <button class="category-btn active" onclick="filterCategory('all')">🍽️ Tout</button>
+                    <button class="category-btn" onclick="filterCategory('legumes')">🥬 Légumes</button>
+                    <button class="category-btn" onclick="filterCategory('fruits')">🍎 Fruits</button>
+                    <button class="category-btn" onclick="filterCategory('proteines')">🥩 Protéines</button>
+                    <button class="category-btn" onclick="filterCategory('laitiers')">🧀 Laitiers</button>
+                    <button class="category-btn" onclick="filterCategory('autres')">🥫 Autres</button>
+                </div>
+
+                <div class="products-list" id="productsList"></div>
+
+                <div class="quick-add">
+                    <p class="quick-add-title">💡 Ajout rapide :</p>
+                    <div class="quick-add-items">
+                        <span class="quick-item" onclick="quickAdd('Tomates')">🍅 Tomates</span>
+                        <span class="quick-item" onclick="quickAdd('Oeufs')">🥚 Œufs</span>
+                        <span class="quick-item" onclick="quickAdd('Poulet')">🍗 Poulet</span>
+                        <span class="quick-item" onclick="quickAdd('Pâtes')">🍝 Pâtes</span>
+                        <span class="quick-item" onclick="quickAdd('Fromage')">🧀 Fromage</span>
+                        <span class="quick-item" onclick="quickAdd('Oignons')">🧅 Oignons</span>
+                        <span class="quick-item" onclick="quickAdd('Carottes')">🥕 Carottes</span>
+                        <span class="quick-item" onclick="quickAdd('Riz')">🍚 Riz</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Menu Section -->
+            <section class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <span class="card-title-icon">
+                            <svg viewBox="0 0 24 24"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+                        </span>
+                        Menu de la semaine
+                    </h2>
+                </div>
+
+                <div class="menu-actions">
+                    <button class="btn btn-secondary" onclick="generateMenu()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 6v3l4-4-4-4v3c-4.42 0-8 3.58-8 8 0 1.57.46 3.03 1.24 4.26L6.7 14.8c-.45-.83-.7-1.79-.7-2.8 0-3.31 2.69-6 6-6zm6.76 1.74L17.3 9.2c.44.84.7 1.79.7 2.8 0 3.31-2.69 6-6 6v-3l-4 4 4 4v-3c4.42 0 8-3.58 8-8 0-1.57-.46-3.03-1.24-4.26z"/></svg>
+                        Générer un menu
+                    </button>
+                    <button class="btn btn-small" onclick="clearMenu()" style="background: var(--cream); color: var(--text-light);">
+                        Effacer
+                    </button>
+                </div>
+
+                <div class="week-menu" id="weekMenu">
+                    <div class="empty-menu">
+                        <svg viewBox="0 0 24 24"><path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/></svg>
+                        <p>Ajoutez des produits puis cliquez sur<br><strong>"Générer un menu"</strong></p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Shopping List Section -->
+        <section class="shopping-section">
+            <div class="card shopping-card">
+                <div class="shopping-header">
+                    <h2 class="shopping-title">
+                        <span class="shopping-title-icon">
+                            <svg viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                        </span>
+                        Liste de courses
+                    </h2>
+                    <span id="shoppingCount" class="shopping-count">0 articles</span>
+                </div>
+
+                <div id="shoppingListContainer">
+                    <div class="shopping-list" id="shoppingList"></div>
+                </div>
+
+                <div class="shopping-actions">
+                    <button class="btn btn-outline btn-small" onclick="addAllToFridge()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                        Tout ajouter au frigo
+                    </button>
+                    <button class="btn btn-small" onclick="copyShoppingList()" style="background: var(--brown); color: white;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+                        Copier la liste
+                    </button>
+                    <button class="btn btn-small" onclick="clearChecked()" style="background: var(--cream); color: var(--text-light);">
+                        Effacer cochés
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            Créé avec 💚 pour mieux manger
+        </footer>
+    </div>
+
+    <script>
+        // Data
+        let products = [];
+        let currentFilter = 'all';
+        let shoppingList = [];
+        let checkedItems = new Set();
+
+        // Product categories with emojis
+        const productEmojis = {
+            // Légumes
+            'tomate': { emoji: '🍅', category: 'legumes' },
+            'tomates': { emoji: '🍅', category: 'legumes' },
+            'carotte': { emoji: '🥕', category: 'legumes' },
+            'carottes': { emoji: '🥕', category: 'legumes' },
+            'oignon': { emoji: '🧅', category: 'legumes' },
+            'oignons': { emoji: '🧅', category: 'legumes' },
+            'ail': { emoji: '🧄', category: 'legumes' },
+            'poivron': { emoji: '🫑', category: 'legumes' },
+            'poivrons': { emoji: '🫑', category: 'legumes' },
+            'salade': { emoji: '🥬', category: 'legumes' },
+            'courgette': { emoji: '🥒', category: 'legumes' },
+            'courgettes': { emoji: '🥒', category: 'legumes' },
+            'concombre': { emoji: '🥒', category: 'legumes' },
+            'aubergine': { emoji: '🍆', category: 'legumes' },
+            'aubergines': { emoji: '🍆', category: 'legumes' },
+            'champignon': { emoji: '🍄', category: 'legumes' },
+            'champignons': { emoji: '🍄', category: 'legumes' },
+            'pomme de terre': { emoji: '🥔', category: 'legumes' },
+            'pommes de terre': { emoji: '🥔', category: 'legumes' },
+            'patate': { emoji: '🥔', category: 'legumes' },
+            'patates': { emoji: '🥔', category: 'legumes' },
+            'haricot': { emoji: '🫛', category: 'legumes' },
+            'haricots': { emoji: '🫛', category: 'legumes' },
+            'épinard': { emoji: '🥬', category: 'legumes' },
+            'épinards': { emoji: '🥬', category: 'legumes' },
+            'brocoli': { emoji: '🥦', category: 'legumes' },
+            'chou': { emoji: '🥬', category: 'legumes' },
+            'poireau': { emoji: '🥬', category: 'legumes' },
+            'poireaux': { emoji: '🥬', category: 'legumes' },
+            'céleri': { emoji: '🥬', category: 'legumes' },
+            'maïs': { emoji: '🌽', category: 'legumes' },
+            'petits pois': { emoji: '🫛', category: 'legumes' },
+            
+            // Fruits
+            'pomme': { emoji: '🍎', category: 'fruits' },
+            'pommes': { emoji: '🍎', category: 'fruits' },
+            'banane': { emoji: '🍌', category: 'fruits' },
+            'bananes': { emoji: '🍌', category: 'fruits' },
+            'orange': { emoji: '🍊', category: 'fruits' },
+            'oranges': { emoji: '🍊', category: 'fruits' },
+            'citron': { emoji: '🍋', category: 'fruits' },
+            'citrons': { emoji: '🍋', category: 'fruits' },
+            'fraise': { emoji: '🍓', category: 'fruits' },
+            'fraises': { emoji: '🍓', category: 'fruits' },
+            'raisin': { emoji: '🍇', category: 'fruits' },
+            'raisins': { emoji: '🍇', category: 'fruits' },
+            'poire': { emoji: '🍐', category: 'fruits' },
+            'poires': { emoji: '🍐', category: 'fruits' },
+            'pêche': { emoji: '🍑', category: 'fruits' },
+            'pêches': { emoji: '🍑', category: 'fruits' },
+            'mangue': { emoji: '🥭', category: 'fruits' },
+            'ananas': { emoji: '🍍', category: 'fruits' },
+            'kiwi': { emoji: '🥝', category: 'fruits' },
+            'melon': { emoji: '🍈', category: 'fruits' },
+            'pastèque': { emoji: '🍉', category: 'fruits' },
+            'cerise': { emoji: '🍒', category: 'fruits' },
+            'cerises': { emoji: '🍒', category: 'fruits' },
+            'abricot': { emoji: '🍑', category: 'fruits' },
+            'abricots': { emoji: '🍑', category: 'fruits' },
+            'avocat': { emoji: '🥑', category: 'fruits' },
+            
+            // Protéines
+            'poulet': { emoji: '🍗', category: 'proteines' },
+            'boeuf': { emoji: '🥩', category: 'proteines' },
+            'porc': { emoji: '🥓', category: 'proteines' },
+            'jambon': { emoji: '🥓', category: 'proteines' },
+            'bacon': { emoji: '🥓', category: 'proteines' },
+            'steak': { emoji: '🥩', category: 'proteines' },
+            'viande hachée': { emoji: '🥩', category: 'proteines' },
+            'saucisse': { emoji: '🌭', category: 'proteines' },
+            'saucisses': { emoji: '🌭', category: 'proteines' },
+            'poisson': { emoji: '🐟', category: 'proteines' },
+            'saumon': { emoji: '🐟', category: 'proteines' },
+            'thon': { emoji: '🐟', category: 'proteines' },
+            'crevette': { emoji: '🦐', category: 'proteines' },
+            'crevettes': { emoji: '🦐', category: 'proteines' },
+            'oeuf': { emoji: '🥚', category: 'proteines' },
+            'oeufs': { emoji: '🥚', category: 'proteines' },
+            'œuf': { emoji: '🥚', category: 'proteines' },
+            'œufs': { emoji: '🥚', category: 'proteines' },
+            'tofu': { emoji: '🧈', category: 'proteines' },
+            'lardons': { emoji: '🥓', category: 'proteines' },
+            'dinde': { emoji: '🍗', category: 'proteines' },
+            'canard': { emoji: '🦆', category: 'proteines' },
+            'agneau': { emoji: '🥩', category: 'proteines' },
+            
+            // Produits laitiers
+            'lait': { emoji: '🥛', category: 'laitiers' },
+            'fromage': { emoji: '🧀', category: 'laitiers' },
+            'beurre': { emoji: '🧈', category: 'laitiers' },
+            'yaourt': { emoji: '🥛', category: 'laitiers' },
+            'yaourts': { emoji: '🥛', category: 'laitiers' },
+            'crème': { emoji: '🥛', category: 'laitiers' },
+            'crème fraîche': { emoji: '🥛', category: 'laitiers' },
+            'mozzarella': { emoji: '🧀', category: 'laitiers' },
+            'parmesan': { emoji: '🧀', category: 'laitiers' },
+            'gruyère': { emoji: '🧀', category: 'laitiers' },
+            'emmental': { emoji: '🧀', category: 'laitiers' },
+            'comté': { emoji: '🧀', category: 'laitiers' },
+            'camembert': { emoji: '🧀', category: 'laitiers' },
+            'mascarpone': { emoji: '🧀', category: 'laitiers' },
+            'ricotta': { emoji: '🧀', category: 'laitiers' },
+            
+            // Autres
+            'pâtes': { emoji: '🍝', category: 'autres' },
+            'riz': { emoji: '🍚', category: 'autres' },
+            'pain': { emoji: '🍞', category: 'autres' },
+            'farine': { emoji: '🌾', category: 'autres' },
+            'huile': { emoji: '🫒', category: 'autres' },
+            'olive': { emoji: '🫒', category: 'autres' },
+            'olives': { emoji: '🫒', category: 'autres' },
+            'sauce tomate': { emoji: '🥫', category: 'autres' },
+            'miel': { emoji: '🍯', category: 'autres' },
+            'confiture': { emoji: '🍯', category: 'autres' },
+            'chocolat': { emoji: '🍫', category: 'autres' },
+            'sucre': { emoji: '🧂', category: 'autres' },
+            'sel': { emoji: '🧂', category: 'autres' },
+            'poivre': { emoji: '🧂', category: 'autres' },
+            'moutarde': { emoji: '🥫', category: 'autres' },
+            'mayonnaise': { emoji: '🥫', category: 'autres' },
+            'ketchup': { emoji: '🥫', category: 'autres' },
+            'vinaigre': { emoji: '🍾', category: 'autres' },
+            'noix': { emoji: '🥜', category: 'autres' },
+            'amande': { emoji: '🥜', category: 'autres' },
+            'amandes': { emoji: '🥜', category: 'autres' },
+            'noisette': { emoji: '🥜', category: 'autres' },
+            'noisettes': { emoji: '🥜', category: 'autres' },
+            'spaghetti': { emoji: '🍝', category: 'autres' },
+            'couscous': { emoji: '🍚', category: 'autres' },
+            'quinoa': { emoji: '🍚', category: 'autres' },
+            'lentilles': { emoji: '🫘', category: 'autres' },
+            'pois chiches': { emoji: '🫘', category: 'autres' },
+            'haricots rouges': { emoji: '🫘', category: 'autres' },
+            'conserve': { emoji: '🥫', category: 'autres' },
+        };
+
+        // Get emoji and category for a product
+        function getProductInfo(name) {
+            const normalized = name.toLowerCase().trim();
+            if (productEmojis[normalized]) {
+                return productEmojis[normalized];
+            }
+            return { emoji: '🍽️', category: 'autres' };
+        }
+
+        // Add product
+        function addProduct() {
+            const input = document.getElementById('productInput');
+            const name = input.value.trim();
+            
+            if (name && !products.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+                const info = getProductInfo(name);
+                products.push({
+                    name: name.charAt(0).toUpperCase() + name.slice(1),
+                    emoji: info.emoji,
+                    category: info.category
+                });
+                input.value = '';
+                renderProducts();
+                saveToStorage();
+            }
+        }
+
+        // Quick add
+        function quickAdd(name) {
+            if (!products.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+                const info = getProductInfo(name);
+                products.push({
+                    name: name,
+                    emoji: info.emoji,
+                    category: info.category
+                });
+                renderProducts();
+                saveToStorage();
+            }
+        }
+
+        // Handle Enter key
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                addProduct();
+            }
+        }
+
+        // Remove product
+        function removeProduct(index) {
+            products.splice(index, 1);
+            renderProducts();
+            saveToStorage();
+        }
+
+        // Filter by category
+        function filterCategory(category) {
+            currentFilter = category;
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            renderProducts();
+        }
+
+        // Render products list
+        function renderProducts() {
+            const list = document.getElementById('productsList');
+            const count = document.getElementById('productCount');
+            
+            const filtered = currentFilter === 'all' 
+                ? products 
+                : products.filter(p => p.category === currentFilter);
+            
+            list.innerHTML = filtered.map((product, index) => {
+                const realIndex = products.indexOf(product);
+                return `
+                    <span class="product-tag">
+                        <span class="emoji">${product.emoji}</span>
+                        ${product.name}
+                        <button class="remove" onclick="removeProduct(${realIndex})">×</button>
+                    </span>
+                `;
+            }).join('');
+            
+            count.textContent = `${products.length} produit${products.length > 1 ? 's' : ''}`;
+        }
+
+        // Recipe database
+        const recipes = {
+            dejeuner: [
+                // Plats classiques français
+                { name: 'Salade César', ingredients: ['salade', 'poulet', 'parmesan', 'croûtons'], needs: ['salade', 'poulet'] },
+                { name: 'Pâtes Carbonara', ingredients: ['pâtes', 'lardons', 'œufs', 'parmesan', 'crème'], needs: ['pâtes', 'oeufs'] },
+                { name: 'Omelette aux champignons', ingredients: ['œufs', 'champignons', 'fromage'], needs: ['oeufs', 'champignons'] },
+                { name: 'Poulet rôti aux légumes', ingredients: ['poulet', 'carottes', 'pommes de terre', 'oignons'], needs: ['poulet', 'carottes'] },
+                { name: 'Risotto aux champignons', ingredients: ['riz', 'champignons', 'parmesan', 'oignons'], needs: ['riz', 'champignons'] },
+                { name: 'Quiche Lorraine', ingredients: ['œufs', 'lardons', 'crème', 'fromage'], needs: ['oeufs', 'lardons'] },
+                { name: 'Saumon grillé', ingredients: ['saumon', 'citron', 'haricots verts'], needs: ['saumon'] },
+                { name: 'Steak frites', ingredients: ['steak', 'pommes de terre', 'salade'], needs: ['steak', 'pommes de terre'] },
+                { name: 'Couscous poulet', ingredients: ['couscous', 'poulet', 'carottes', 'courgettes', 'pois chiches'], needs: ['poulet', 'carottes'] },
+                { name: 'Gratin dauphinois', ingredients: ['pommes de terre', 'crème', 'fromage', 'ail'], needs: ['pommes de terre', 'fromage'] },
+                { name: 'Tagliatelles au saumon', ingredients: ['pâtes', 'saumon', 'crème', 'aneth'], needs: ['pâtes', 'saumon'] },
+                { name: 'Curry de poulet', ingredients: ['poulet', 'riz', 'oignons', 'tomates', 'crème'], needs: ['poulet', 'riz'] },
+                { name: 'Lasagnes', ingredients: ['pâtes', 'viande hachée', 'tomates', 'fromage'], needs: ['viande hachée', 'tomates'] },
+                { name: 'Wok de légumes au tofu', ingredients: ['tofu', 'poivrons', 'carottes', 'champignons', 'riz'], needs: ['tofu'] },
+                { name: 'Blanquette de veau', ingredients: ['veau', 'carottes', 'champignons', 'crème'], needs: ['carottes', 'champignons'] },
+                { name: 'Burger maison', ingredients: ['viande hachée', 'pain', 'salade', 'tomates', 'fromage'], needs: ['viande hachée', 'pain'] },
+                { name: 'Poêlée de légumes', ingredients: ['courgettes', 'poivrons', 'oignons', 'tomates'], needs: ['courgettes', 'poivrons'] },
+                { name: 'Tartare de bœuf', ingredients: ['boeuf', 'oignons', 'câpres', 'œuf'], needs: ['boeuf', 'oeufs'] },
+                { name: 'Paella', ingredients: ['riz', 'poulet', 'crevettes', 'poivrons'], needs: ['riz', 'poulet'] },
+                { name: 'Chili con carne', ingredients: ['viande hachée', 'haricots rouges', 'tomates', 'oignons'], needs: ['viande hachée', 'tomates'] },
+                
+                // Plats méditerranéens
+                { name: 'Moussaka', ingredients: ['aubergines', 'viande hachée', 'tomates', 'fromage'], needs: ['aubergines', 'viande hachée'] },
+                { name: 'Poulet basquaise', ingredients: ['poulet', 'poivrons', 'tomates', 'oignons'], needs: ['poulet', 'poivrons'] },
+                { name: 'Ratatouille', ingredients: ['courgettes', 'aubergines', 'poivrons', 'tomates'], needs: ['courgettes', 'aubergines'] },
+                { name: 'Tajine de poulet', ingredients: ['poulet', 'citron', 'olives', 'oignons'], needs: ['poulet', 'olives'] },
+                { name: 'Falafel bowl', ingredients: ['pois chiches', 'salade', 'tomates', 'concombre'], needs: ['pois chiches', 'salade'] },
+                { name: 'Shakshuka', ingredients: ['œufs', 'tomates', 'poivrons', 'oignons'], needs: ['oeufs', 'tomates'] },
+                { name: 'Salade grecque', ingredients: ['tomates', 'concombre', 'feta', 'olives', 'oignons'], needs: ['tomates', 'concombre'] },
+                { name: 'Poulet au citron', ingredients: ['poulet', 'citron', 'ail', 'herbes'], needs: ['poulet', 'citron'] },
+                
+                // Plats asiatiques
+                { name: 'Riz cantonais', ingredients: ['riz', 'œufs', 'jambon', 'petits pois', 'carottes'], needs: ['riz', 'oeufs'] },
+                { name: 'Nouilles sautées au bœuf', ingredients: ['nouilles', 'boeuf', 'poivrons', 'oignons'], needs: ['boeuf', 'poivrons'] },
+                { name: 'Poulet teriyaki', ingredients: ['poulet', 'riz', 'sauce soja', 'sésame'], needs: ['poulet', 'riz'] },
+                { name: 'Pad thaï', ingredients: ['nouilles', 'crevettes', 'œufs', 'cacahuètes'], needs: ['crevettes', 'oeufs'] },
+                { name: 'Bo bun', ingredients: ['boeuf', 'vermicelles', 'salade', 'carottes', 'menthe'], needs: ['boeuf', 'salade'] },
+                { name: 'Curry thaï aux crevettes', ingredients: ['crevettes', 'lait de coco', 'poivrons', 'riz'], needs: ['crevettes', 'riz'] },
+                { name: 'Bibimbap', ingredients: ['riz', 'boeuf', 'œuf', 'carottes', 'épinards'], needs: ['riz', 'oeufs'] },
+                { name: 'Poulet kung pao', ingredients: ['poulet', 'cacahuètes', 'poivrons', 'oignons'], needs: ['poulet', 'poivrons'] },
+                
+                // Plats italiens
+                { name: 'Pâtes bolognaise', ingredients: ['pâtes', 'viande hachée', 'tomates', 'oignons', 'carottes'], needs: ['pâtes', 'viande hachée'] },
+                { name: 'Pâtes pesto', ingredients: ['pâtes', 'basilic', 'parmesan', 'pignons', 'ail'], needs: ['pâtes', 'fromage'] },
+                { name: 'Osso buco', ingredients: ['veau', 'tomates', 'carottes', 'céleri', 'vin blanc'], needs: ['carottes'] },
+                { name: 'Saltimbocca', ingredients: ['veau', 'jambon', 'sauge', 'vin blanc'], needs: ['jambon'] },
+                { name: 'Gnocchis à la sorrentina', ingredients: ['gnocchis', 'tomates', 'mozzarella', 'basilic'], needs: ['tomates', 'fromage'] },
+                { name: 'Pâtes all\'amatriciana', ingredients: ['pâtes', 'lardons', 'tomates', 'parmesan'], needs: ['pâtes', 'lardons'] },
+                { name: 'Escalope milanaise', ingredients: ['poulet', 'chapelure', 'parmesan', 'citron'], needs: ['poulet', 'fromage'] },
+                { name: 'Risotto aux fruits de mer', ingredients: ['riz', 'crevettes', 'moules', 'ail', 'vin blanc'], needs: ['riz', 'crevettes'] },
+                
+                // Plats du monde
+                { name: 'Tacos au bœuf', ingredients: ['viande hachée', 'tortillas', 'tomates', 'salade', 'fromage'], needs: ['viande hachée', 'tomates'] },
+                { name: 'Burrito bowl', ingredients: ['riz', 'poulet', 'haricots noirs', 'maïs', 'avocat'], needs: ['riz', 'poulet'] },
+                { name: 'Fajitas au poulet', ingredients: ['poulet', 'poivrons', 'oignons', 'tortillas'], needs: ['poulet', 'poivrons'] },
+                { name: 'Quesadillas', ingredients: ['tortillas', 'fromage', 'poulet', 'poivrons'], needs: ['fromage', 'poulet'] },
+                { name: 'Fish and chips', ingredients: ['poisson', 'pommes de terre', 'farine', 'bière'], needs: ['poisson', 'pommes de terre'] },
+                { name: 'Shepherd\'s pie', ingredients: ['viande hachée', 'pommes de terre', 'carottes', 'petits pois'], needs: ['viande hachée', 'pommes de terre'] },
+                { name: 'Bœuf bourguignon', ingredients: ['boeuf', 'carottes', 'champignons', 'oignons', 'vin rouge'], needs: ['boeuf', 'carottes'] },
+                { name: 'Coq au vin', ingredients: ['poulet', 'champignons', 'lardons', 'oignons', 'vin rouge'], needs: ['poulet', 'champignons'] },
+                { name: 'Cassoulet', ingredients: ['saucisses', 'haricots blancs', 'canard', 'tomates'], needs: ['saucisses'] },
+                { name: 'Pot-au-feu', ingredients: ['boeuf', 'carottes', 'poireaux', 'pommes de terre', 'navets'], needs: ['boeuf', 'carottes'] },
+                
+                // Plats végétariens
+                { name: 'Buddha bowl', ingredients: ['quinoa', 'avocat', 'pois chiches', 'carottes', 'épinards'], needs: ['avocat'] },
+                { name: 'Curry de légumes', ingredients: ['pommes de terre', 'pois chiches', 'épinards', 'tomates'], needs: ['pommes de terre', 'tomates'] },
+                { name: 'Chili végétarien', ingredients: ['haricots rouges', 'maïs', 'tomates', 'poivrons'], needs: ['tomates', 'poivrons'] },
+                { name: 'Gratin de légumes', ingredients: ['courgettes', 'tomates', 'aubergines', 'fromage'], needs: ['courgettes', 'fromage'] },
+                { name: 'Dahl de lentilles', ingredients: ['lentilles', 'tomates', 'oignons', 'épices', 'riz'], needs: ['lentilles', 'riz'] },
+                { name: 'Risotto aux asperges', ingredients: ['riz', 'asperges', 'parmesan', 'oignons'], needs: ['riz', 'fromage'] },
+                { name: 'Tarte aux légumes', ingredients: ['courgettes', 'tomates', 'chèvre', 'œufs'], needs: ['courgettes', 'oeufs'] },
+                
+                // Poissons et fruits de mer
+                { name: 'Pavé de saumon aux légumes', ingredients: ['saumon', 'brocoli', 'carottes', 'citron'], needs: ['saumon', 'brocoli'] },
+                { name: 'Cabillaud en croûte', ingredients: ['cabillaud', 'chapelure', 'herbes', 'citron'], needs: ['poisson'] },
+                { name: 'Crevettes à l\'ail', ingredients: ['crevettes', 'ail', 'persil', 'beurre'], needs: ['crevettes', 'ail'] },
+                { name: 'Moules marinières', ingredients: ['moules', 'vin blanc', 'oignons', 'persil'], needs: ['oignons'] },
+                { name: 'Thon mi-cuit', ingredients: ['thon', 'sésame', 'sauce soja', 'riz'], needs: ['thon', 'riz'] },
+                { name: 'Brandade de morue', ingredients: ['morue', 'pommes de terre', 'ail', 'huile d\'olive'], needs: ['pommes de terre', 'ail'] },
+            ],
+            diner: [
+                // Soupes et veloutés
+                { name: 'Soupe de légumes', ingredients: ['carottes', 'poireaux', 'pommes de terre', 'oignons'], needs: ['carottes'] },
+                { name: 'Velouté de champignons', ingredients: ['champignons', 'crème', 'oignons'], needs: ['champignons', 'crème'] },
+                { name: 'Soupe à l\'oignon', ingredients: ['oignons', 'fromage', 'pain', 'bouillon'], needs: ['oignons', 'fromage'] },
+                { name: 'Gaspacho', ingredients: ['tomates', 'concombre', 'poivrons', 'ail'], needs: ['tomates', 'concombre'] },
+                { name: 'Velouté de butternut', ingredients: ['butternut', 'crème', 'oignons', 'muscade'], needs: ['crème'] },
+                { name: 'Soupe de poireaux', ingredients: ['poireaux', 'pommes de terre', 'crème'], needs: ['poireaux', 'pommes de terre'] },
+                { name: 'Minestrone', ingredients: ['haricots', 'pâtes', 'tomates', 'carottes', 'céleri'], needs: ['tomates', 'carottes'] },
+                { name: 'Soupe miso', ingredients: ['tofu', 'champignons', 'oignons verts', 'algues'], needs: ['tofu'] },
+                { name: 'Velouté de brocoli', ingredients: ['brocoli', 'crème', 'fromage', 'oignons'], needs: ['brocoli', 'crème'] },
+                { name: 'Soupe de lentilles', ingredients: ['lentilles', 'carottes', 'oignons', 'tomates'], needs: ['lentilles', 'carottes'] },
+                
+                // Salades et plats légers
+                { name: 'Salade composée', ingredients: ['salade', 'tomates', 'concombre', 'œufs'], needs: ['salade', 'tomates'] },
+                { name: 'Salade niçoise', ingredients: ['thon', 'œufs', 'tomates', 'haricots verts', 'olives'], needs: ['oeufs', 'tomates'] },
+                { name: 'Salade de chèvre chaud', ingredients: ['salade', 'chèvre', 'miel', 'noix'], needs: ['salade', 'fromage'] },
+                { name: 'Salade de quinoa', ingredients: ['quinoa', 'concombre', 'tomates', 'feta', 'menthe'], needs: ['tomates', 'concombre'] },
+                { name: 'Taboulé', ingredients: ['semoule', 'tomates', 'concombre', 'menthe', 'citron'], needs: ['tomates', 'concombre'] },
+                { name: 'Salade d\'endives aux noix', ingredients: ['endives', 'roquefort', 'noix', 'pommes'], needs: ['fromage', 'pommes'] },
+                { name: 'Poke bowl au saumon', ingredients: ['riz', 'saumon', 'avocat', 'concombre', 'edamame'], needs: ['riz', 'saumon'] },
+                
+                // Tartines et sandwichs
+                { name: 'Croque-monsieur', ingredients: ['pain', 'jambon', 'fromage'], needs: ['jambon', 'fromage'] },
+                { name: 'Bruschetta', ingredients: ['pain', 'tomates', 'ail', 'basilic'], needs: ['pain', 'tomates'] },
+                { name: 'Tartine avocat-œuf', ingredients: ['pain', 'avocat', 'œufs'], needs: ['avocat', 'oeufs'] },
+                { name: 'Pan bagnat', ingredients: ['pain', 'thon', 'tomates', 'œufs', 'olives'], needs: ['pain', 'tomates'] },
+                { name: 'Club sandwich', ingredients: ['pain', 'poulet', 'bacon', 'salade', 'tomates'], needs: ['poulet', 'salade'] },
+                { name: 'Tartine chèvre-miel', ingredients: ['pain', 'chèvre', 'miel', 'noix'], needs: ['pain', 'fromage'] },
+                
+                // Omelettes et œufs
+                { name: 'Omelette aux herbes', ingredients: ['œufs', 'fromage', 'herbes'], needs: ['oeufs'] },
+                { name: 'Œufs cocotte', ingredients: ['œufs', 'crème', 'fromage', 'jambon'], needs: ['oeufs', 'crème'] },
+                { name: 'Œufs brouillés au saumon', ingredients: ['œufs', 'saumon fumé', 'ciboulette'], needs: ['oeufs', 'saumon'] },
+                { name: 'Frittata aux légumes', ingredients: ['œufs', 'courgettes', 'poivrons', 'fromage'], needs: ['oeufs', 'courgettes'] },
+                { name: 'Œufs mimosa', ingredients: ['œufs', 'mayonnaise', 'ciboulette'], needs: ['oeufs'] },
+                
+                // Gratins et tartes
+                { name: 'Gratin de courgettes', ingredients: ['courgettes', 'fromage', 'crème', 'œufs'], needs: ['courgettes', 'fromage'] },
+                { name: 'Tarte aux poireaux', ingredients: ['poireaux', 'œufs', 'crème', 'lardons'], needs: ['poireaux', 'oeufs'] },
+                { name: 'Quiche aux légumes', ingredients: ['œufs', 'crème', 'courgettes', 'tomates'], needs: ['oeufs', 'courgettes'] },
+                { name: 'Gratin de chou-fleur', ingredients: ['chou-fleur', 'fromage', 'béchamel'], needs: ['fromage'] },
+                { name: 'Tarte à la tomate', ingredients: ['tomates', 'moutarde', 'fromage', 'pâte'], needs: ['tomates', 'fromage'] },
+                { name: 'Clafoutis salé', ingredients: ['œufs', 'lait', 'tomates cerises', 'fromage'], needs: ['oeufs', 'tomates'] },
+                
+                // Plats légers
+                { name: 'Pizza maison', ingredients: ['farine', 'tomates', 'mozzarella', 'jambon'], needs: ['tomates', 'fromage'] },
+                { name: 'Crêpes salées', ingredients: ['farine', 'œufs', 'jambon', 'fromage'], needs: ['oeufs', 'jambon'] },
+                { name: 'Galettes de légumes', ingredients: ['courgettes', 'carottes', 'œufs', 'farine'], needs: ['oeufs'] },
+                { name: 'Wrap au poulet', ingredients: ['poulet', 'salade', 'tomates', 'fromage'], needs: ['poulet', 'salade'] },
+                { name: 'Poireaux vinaigrette', ingredients: ['poireaux', 'moutarde', 'vinaigre'], needs: ['poireaux'] },
+                { name: 'Asperges sauce mousseline', ingredients: ['asperges', 'œufs', 'beurre', 'citron'], needs: ['oeufs'] },
+                { name: 'Tomates farcies au riz', ingredients: ['tomates', 'riz', 'oignons', 'herbes'], needs: ['tomates', 'riz'] },
+                { name: 'Champignons farcis', ingredients: ['champignons', 'fromage', 'ail', 'persil'], needs: ['champignons', 'fromage'] },
+                { name: 'Carottes râpées', ingredients: ['carottes', 'citron', 'huile', 'persil'], needs: ['carottes', 'citron'] },
+                { name: 'Houmous maison', ingredients: ['pois chiches', 'tahini', 'ail', 'citron'], needs: ['pois chiches', 'citron'] },
+            ]
+        };
+
+        // Find matching recipes
+        function findRecipes(type) {
+            const productNames = products.map(p => p.name.toLowerCase());
+            const matching = [];
+            const partial = [];
+            
+            recipes[type].forEach(recipe => {
+                const matchCount = recipe.needs.filter(need => 
+                    productNames.some(p => p.includes(need) || need.includes(p))
+                ).length;
+                
+                if (matchCount === recipe.needs.length) {
+                    matching.push({ ...recipe, score: matchCount });
+                } else if (matchCount > 0) {
+                    partial.push({ ...recipe, score: matchCount });
+                }
+            });
+            
+            // Sort by score and combine
+            matching.sort((a, b) => b.score - a.score);
+            partial.sort((a, b) => b.score - a.score);
+            
+            return [...matching, ...partial];
+        }
+
+        // Generate menu
+        function generateMenu() {
+            if (products.length === 0) {
+                alert('Ajoutez d\'abord des produits dans votre frigo !');
+                return;
+            }
+
+            const menuContainer = document.getElementById('weekMenu');
+            menuContainer.innerHTML = '<div class="loading"><div class="loading-dots"><span></span><span></span><span></span></div></div>';
+
+            setTimeout(() => {
+                const days = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+                const menu = [];
+                
+                const dejeunerRecipes = findRecipes('dejeuner');
+                const dinerRecipes = findRecipes('diner');
+                
+                // Shuffle recipes
+                const shuffledDejeuner = [...dejeunerRecipes].sort(() => Math.random() - 0.5);
+                const shuffledDiner = [...dinerRecipes].sort(() => Math.random() - 0.5);
+                
+                days.forEach((day, i) => {
+                    const dejeuner = shuffledDejeuner[i % shuffledDejeuner.length] || recipes.dejeuner[i % recipes.dejeuner.length];
+                    const diner = shuffledDiner[i % shuffledDiner.length] || recipes.diner[i % recipes.diner.length];
+                    
+                    menu.push({
+                        day,
+                        dejeuner,
+                        diner
+                    });
+                });
+
+                renderMenu(menu);
+                generateShoppingList(menu);
+            }, 800);
+        }
+
+        // Render menu
+        function renderMenu(menu) {
+            const container = document.getElementById('weekMenu');
+            
+            container.innerHTML = menu.map((day, index) => `
+                <div class="day-card" style="animation-delay: ${index * 0.05}s">
+                    <div class="day-header">
+                        <span class="day-name">${day.day}</span>
+                        ${index === 0 ? '<span class="day-badge">Aujourd\'hui</span>' : ''}
+                    </div>
+                    <div class="meals">
+                        <div class="meal">
+                            <div class="meal-type">☀️ Déjeuner</div>
+                            <div class="meal-name">${day.dejeuner.name}</div>
+                            <div class="meal-ingredients">${day.dejeuner.ingredients.join(', ')}</div>
+                        </div>
+                        <div class="meal">
+                            <div class="meal-type">🌙 Dîner</div>
+                            <div class="meal-name">${day.diner.name}</div>
+                            <div class="meal-ingredients">${day.diner.ingredients.join(', ')}</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Clear menu
+        function clearMenu() {
+            document.getElementById('weekMenu').innerHTML = `
+                <div class="empty-menu">
+                    <svg viewBox="0 0 24 24"><path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/></svg>
+                    <p>Ajoutez des produits puis cliquez sur<br><strong>"Générer un menu"</strong></p>
+                </div>
+            `;
+            shoppingList = [];
+            checkedItems.clear();
+            renderShoppingList();
+        }
+
+        // Generate shopping list from menu
+        function generateShoppingList(menu) {
+            const productNames = products.map(p => p.name.toLowerCase());
+            const missing = new Map();
+            
+            menu.forEach(day => {
+                [day.dejeuner, day.diner].forEach(meal => {
+                    meal.ingredients.forEach(ingredient => {
+                        const normalizedIngredient = ingredient.toLowerCase();
+                        // Check if we have this ingredient
+                        const hasIngredient = productNames.some(p => 
+                            p.includes(normalizedIngredient) || normalizedIngredient.includes(p)
+                        );
+                        
+                        if (!hasIngredient && !missing.has(normalizedIngredient)) {
+                            const info = getProductInfo(normalizedIngredient);
+                            missing.set(normalizedIngredient, {
+                                name: ingredient.charAt(0).toUpperCase() + ingredient.slice(1),
+                                emoji: info.emoji,
+                                category: info.category
+                            });
+                        }
+                    });
+                });
+            });
+            
+            shoppingList = Array.from(missing.values());
+            renderShoppingList();
+        }
+
+        // Render shopping list
+        function renderShoppingList() {
+            const container = document.getElementById('shoppingList');
+            const countBadge = document.getElementById('shoppingCount');
+            
+            const uncheckedCount = shoppingList.filter(item => !checkedItems.has(item.name)).length;
+            countBadge.textContent = `${uncheckedCount} article${uncheckedCount > 1 ? 's' : ''}`;
+            
+            if (shoppingList.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+            
+            // Group by category
+            const grouped = {
+                legumes: { title: '🥬 Légumes', items: [] },
+                fruits: { title: '🍎 Fruits', items: [] },
+                proteines: { title: '🥩 Protéines', items: [] },
+                laitiers: { title: '🧀 Produits laitiers', items: [] },
+                autres: { title: '🥫 Autres', items: [] }
+            };
+            
+            shoppingList.forEach(item => {
+                if (grouped[item.category]) {
+                    grouped[item.category].items.push(item);
+                } else {
+                    grouped.autres.items.push(item);
+                }
+            });
+            
+            // Build HTML
+            let html = '<div class="shopping-categories">';
+            
+            Object.entries(grouped).forEach(([key, group]) => {
+                if (group.items.length > 0) {
+                    html += `
+                        <div class="shopping-category">
+                            <div class="shopping-category-title">${group.title}</div>
+                            <div class="shopping-category-items">
+                                ${group.items.map(item => `
+                                    <div class="shopping-category-item ${checkedItems.has(item.name) ? 'checked' : ''}" 
+                                         onclick="toggleShoppingItem('${item.name.replace(/'/g, "\\'")}')">
+                                        <span class="mini-check"></span>
+                                        <span>${item.emoji}</span>
+                                        <span>${item.name}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        // Toggle shopping item
+        function toggleShoppingItem(name) {
+            if (checkedItems.has(name)) {
+                checkedItems.delete(name);
+            } else {
+                checkedItems.add(name);
+            }
+            renderShoppingList();
+        }
+
+        // Add all shopping items to fridge
+        function addAllToFridge() {
+            const unchecked = shoppingList.filter(item => !checkedItems.has(item.name));
+            
+            unchecked.forEach(item => {
+                if (!products.some(p => p.name.toLowerCase() === item.name.toLowerCase())) {
+                    products.push({
+                        name: item.name,
+                        emoji: item.emoji,
+                        category: item.category
+                    });
+                }
+            });
+            
+            // Mark all as checked
+            unchecked.forEach(item => checkedItems.add(item.name));
+            
+            renderProducts();
+            renderShoppingList();
+            saveToStorage();
+            
+            // Show feedback
+            alert(`${unchecked.length} produit(s) ajouté(s) au frigo !`);
+        }
+
+        // Copy shopping list
+        function copyShoppingList() {
+            const unchecked = shoppingList.filter(item => !checkedItems.has(item.name));
+            
+            if (unchecked.length === 0) {
+                alert('La liste de courses est vide ou tous les articles sont cochés.');
+                return;
+            }
+            
+            const text = '🛒 LISTE DE COURSES\n\n' + unchecked.map(item => `☐ ${item.emoji} ${item.name}`).join('\n');
+            
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Liste copiée dans le presse-papier !');
+            }).catch(() => {
+                // Fallback for older browsers
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                alert('Liste copiée dans le presse-papier !');
+            });
+        }
+
+        // Clear checked items
+        function clearChecked() {
+            const checkedNames = Array.from(checkedItems);
+            shoppingList = shoppingList.filter(item => !checkedItems.has(item.name));
+            checkedItems.clear();
+            renderShoppingList();
+        }
+
+        // Local storage
+        function saveToStorage() {
+            localStorage.setItem('fridgeProducts', JSON.stringify(products));
+        }
+
+        function loadFromStorage() {
+            const saved = localStorage.getItem('fridgeProducts');
+            if (saved) {
+                products = JSON.parse(saved);
+                renderProducts();
+            }
+        }
+
+        // Initialize
+        loadFromStorage();
+    </script>
+</body>
+</html>
